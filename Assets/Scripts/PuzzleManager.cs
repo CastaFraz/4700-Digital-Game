@@ -27,6 +27,10 @@ public class PuzzleManager : MonoBehaviour
     public int PuzzleIndex;
 
     // Room changing stuff ---------------------------------------
+    public string GBscene;
+
+    public GameObject storyItem;
+
     //public GameObject[] pictures = new GameObject[4];
     public GameObject[] pictures = new GameObject[4];
 
@@ -34,6 +38,9 @@ public class PuzzleManager : MonoBehaviour
     public Sprite[] picUV = new Sprite[4];
 
     public bool isState2;
+    public GameObject UVvisual;
+
+    public GameObject birdItem;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -44,10 +51,25 @@ public class PuzzleManager : MonoBehaviour
 
         PuzzleIndex = 0;
 
+        SceneManager.LoadScene(GBscene, LoadSceneMode.Additive);
+
+        // Might need to put in an if / else statement if scene is exited
+        storyItem.SetActive(false);
+
         isState2 = false;
+        UVvisual.SetActive(false);
         for (int i = 0; i < 4; i++) {
                pictures[i].GetComponent<SpriteRenderer>().sprite = picNoUV[i];
             }
+
+        if (PuzzleStatus[3] == 1) {
+            birdItem.SetActive(true);
+        }
+        else { 
+            birdItem.SetActive(false);
+        }
+
+        Debug.Log("Main Scene Start");
         
     }
 
@@ -58,6 +80,7 @@ public class PuzzleManager : MonoBehaviour
     }
 
     // When puzzle is DONE
+    // Function might be removed later
     public void PuzzleCompleted(int PuzzleNum) 
     {
         if (PuzzleIndex < 10) {
@@ -92,8 +115,10 @@ public class PuzzleManager : MonoBehaviour
     // Finished either digital or physical depending on the puzzle
     public void GhostAwaken()
     {
+        PuzzleStatus[0] = 1;
         // Not sent from digital game, but from physical tech
         // Canvas overlay / background toggled off
+        SceneManager.UnloadSceneAsync (GBscene);
     }
 
     public void BookmarkDone()
@@ -103,10 +128,12 @@ public class PuzzleManager : MonoBehaviour
 
         // Outcome trigger
         // Physical call to show the paper (?)
+        storyItem.SetActive(true);
     }
 
     public void PictureArrange()
     {
+        PuzzleStatus[2] = 1;
         // Not sent from digital game, but from physical tech
         // Physical signal in triggers this
 
@@ -115,24 +142,30 @@ public class PuzzleManager : MonoBehaviour
 
         Debug.Log("Button Hit");
 
+
+        // isState2 toggled in other function, this is just here for testing / prototype
         // This may need to be commented out depending on if function gets double called
         isState2 = !isState2;
 
+        // if UV light is on
         if (isState2) {
             Debug.Log("State2");
+            UVvisual.SetActive(true);
             for (int i = 0; i < 4; i++) {
                 pictures[i].GetComponent<SpriteRenderer>().sprite = picUV[i];
             }
 
         }
+        // If UV light is off
         else {
             Debug.Log("State1");
+            UVvisual.SetActive(false);
             for (int i = 0; i < 4; i++) {
                 pictures[i].GetComponent<SpriteRenderer>().sprite = picNoUV[i];
             }
         }
 
-        // Trigger for UV lighting
+        
     }
 
     public void ClockDone() 
@@ -142,10 +175,13 @@ public class PuzzleManager : MonoBehaviour
 
         // Outcome trigger
         // Physical clock time update + Bird call
+        birdItem.SetActive(true);
     }
 
     public void BirdMap()
     {
+        Debug.Log("BirdMap Done");
+        PuzzleStatus[4] = 1;
         // Not sent from digital game, but from physical tech
     }
 }

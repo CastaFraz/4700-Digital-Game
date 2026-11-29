@@ -9,6 +9,8 @@ using UnityEngine.InputSystem;
 
 public class GhostButton : MonoBehaviour
 {
+    GameObject pm;
+    public PuzzleManager puzzlemanager;
 
     // ARRAY OF 'VISUAL BUTTONS' - Set in Inspector
     // These buttons will be phyiscal buttons
@@ -34,6 +36,9 @@ public class GhostButton : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        pm = GameObject.FindWithTag("PuzzleManager");
+        puzzlemanager = pm.GetComponent<PuzzleManager>();
+
         // Saves the position of each button visual into corresponding index of buttonPos
         int indx = 0;
         while (indx < 9) {
@@ -95,5 +100,10 @@ public class GhostButton : MonoBehaviour
         }
         // Update value to next button
         buttonAmt = buttonAmt + 1;
+    }
+
+    public void GBcompleted() 
+    {
+        puzzlemanager.GhostAwaken();
     }
 }
