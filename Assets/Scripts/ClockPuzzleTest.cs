@@ -9,8 +9,12 @@ using UnityEngine.InputSystem;
 
 public class ClockPuzzleTest : MonoBehaviour
 {
+    // Gameobject for the Puzzle Manager OBJECT in Main Scene
+    // CAN NOT be set in Inspector / Editor
+    GameObject pm;
+    // Variable for specific puzzlemanager script
+    public PuzzleManager puzzlemanager;
 
-    //private Transform clockHandTransform;
     // TRANSFORM OBJECTS OF THE MINUTE AND HOUR 
     private Transform minuteTransform;
     private Transform hourTransform;
@@ -21,7 +25,7 @@ public class ClockPuzzleTest : MonoBehaviour
 
     // VALUES FOR CHECKING CORRECT TIME - to be updated
     // Testing time (for clock trigger) - 3:30 (15:30)
-    // Hour hand - -105 , Minute hand - 180
+    // HAND ANGLES: Hour hand - -105 , Minute hand - 180
     // int minuteHandTime, hourHandTime;
 
     // Values for minute and hour hand 
@@ -31,24 +35,31 @@ public class ClockPuzzleTest : MonoBehaviour
     // BOOLEAN VALUES FOR TESTING IF HANDS ARE CORRECT
     bool minTF, hrTF;
 
+    // BOOLEAN FOR PUZZLE COMPLETION
     public bool isSolved;
+
+    // VISUAL OF BIRD - SET IN INSPECTOR
     public GameObject bird;
 
-    GameObject pm;
-    public PuzzleManager puzzlemanager;
 
     // CALLED WHEN SCENE GETS LOADED IN
-    private void Awake() {
+    private void Awake() 
+    {
+        // Getting access to PuzzleManager script gives access to PuzzleManager functions and values
 
+        // "PuzzleManager" is the tag of the Puzzle Manager object in Main Scene
+        // This has to be done when scene is loaded in
         pm = GameObject.FindWithTag("PuzzleManager");
+        // Gets the script attached to object
         puzzlemanager = pm.GetComponent<PuzzleManager>();
 
         //Debug.Log(message: "Start");
 
-        // Get transform values from objects
+        // Get transform values (x,y,z & rotation values) from objects
         minuteTransform = minuteHand.GetComponent<RectTransform>();
         hourTransform = hourHand.GetComponent<RectTransform>();
 
+        // Correct values set
         // minuteHandTime = 180; //00:30
         // hourHandTime = -105; // Between 3:00 & 4:00
 
@@ -66,7 +77,6 @@ public class ClockPuzzleTest : MonoBehaviour
         }
         else { isSolved = false; }
 
-        //Debug.Log(puzzlemanager.PuzzleStatus[3].ToString());
 
         if (isSolved) {
             bird.SetActive(true);
@@ -129,6 +139,7 @@ public class ClockPuzzleTest : MonoBehaviour
     }
 
     // CALLED WHEN EITHER MINUTE OR HOUR HAND IS STOPPED BEING DRAGGED
+    // THIS WILL BE FIXED AFTER PROTOTYPE - WORKS FOR GETTING A SET CORRECT POSITION
     public void checkSolved() 
     {
         // NEEDS TO BE REWORKED TO BE BETTER
@@ -182,18 +193,18 @@ public class ClockPuzzleTest : MonoBehaviour
         if (minTF && hrTF) {
             Debug.Log(message: "PUZZLE CORRECT");
 
-            // SEND OUT TRIGGER HERE
+            // Calls function
             ClockSolved();
         }
-
     }
 
+    // Called when both minute and hour hand are in correct angle threshold
     public void ClockSolved() 
     {
         isSolved = true;
         bird.SetActive(true);
 
+        //Call function in PuzzleManager that handles puzzle completion
         puzzlemanager.ClockDone();
     }
-
 }

@@ -40,7 +40,6 @@ public class Items : MonoBehaviour
 
     void Start()
     {
-
         // Set number to 0, no item being interacted with
         ItemNumber = 0;
         // Set string to empty, no puzzle being interacted with
@@ -59,23 +58,19 @@ public class Items : MonoBehaviour
             // disables item-specific canvas
             canvas.enabled = false;
         }
-
-        // Don't need to disable scene loaded
     }
 
-    // Update is called once per frame
     void Update()
     {
         
     }
 
     // CALLED WHEN PUZZLE ITEM GETS CLICKED ON
-    // intemID is set in the item's GameObject's event handler
+    // itemID is set in the item's GameObject's event handler
     public void ItemInteraction(int itemID)
     {
         // Set the canvas active so it appears
         canvasGameObject.SetActive(true);
-        //Debug.Log(message: "Puzzle Clicked");
         
         // Enables parent Pop-up
         ItemPopUp.enabled = true;
@@ -90,10 +85,10 @@ public class Items : MonoBehaviour
             // Mode additive so it appears with MainScene
             SceneManager.LoadScene (puzzleScene, LoadSceneMode.Additive);
         }
-
     }
 
     // CALLED WHEN ITEM (NON-PUZZLE) GETS CLICKED ON
+    // itemID is set in the item's GameObject's event handler
     public void ItemLook(int itemID)
     {
         // Set the canvas active so it appears
@@ -142,5 +137,4 @@ public class Items : MonoBehaviour
         // Set string to empty
         puzzleScene = "";
     }
-
 }

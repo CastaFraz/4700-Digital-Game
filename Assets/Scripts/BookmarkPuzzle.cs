@@ -11,7 +11,10 @@ using System;
 public class BookmarkPuzzle : MonoBehaviour
 {
 
+    // Gameobject for the Puzzle Manager OBJECT in Main Scene
+    // CAN NOT be set in Inspector / Editor
     GameObject pm;
+    // Variable for specific puzzlemanager script
     public PuzzleManager puzzlemanager;
 
     // Image1, Image2, etc, linked to the visual of the shape in the bookmark interactable
@@ -35,19 +38,21 @@ public class BookmarkPuzzle : MonoBehaviour
     // This holds the 4 shapes that will be set to the shape image depending on the index
     public Sprite[] shapeArray = new Sprite[4];
 
-    //int shapes, rows;
-    //public int[,] tArray;
-    //public int[] testArray = new int[4];
-
+    // Boolean value for possibly saving the order later on
     bool isSolved;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    // Start is called when scene is loaded in alongside Main Scene
     void Start()
     {
+        // Getting access to PuzzleManager script gives access to PuzzleManager functions and values
 
+        // "PuzzleManager" is the tag of the Puzzle Manager object in Main Scene
+        // This has to be done when scene is loaded in
         pm = GameObject.FindWithTag("PuzzleManager");
+        // Gets the script attached to object
         puzzlemanager = pm.GetComponent<PuzzleManager>();
 
+        // Checks completion status of specific puzzle
         if (puzzlemanager.PuzzleStatus[1] == 1) {
             isSolved = true;
         }
@@ -61,11 +66,8 @@ public class BookmarkPuzzle : MonoBehaviour
         index2 = 0;
         index3 = 0;
         index4 = 0;
-
-        //tArray = new int[shapes,rows];
     }
 
-    // Update is called once per frame
     void Update()
     {
         
@@ -74,10 +76,11 @@ public class BookmarkPuzzle : MonoBehaviour
     // Gets called when small bookmark image gets clicked and summons interactable bookmark
     public void bookmarkClicked() 
     {
+        // Shows the sub-canvas
         BookmarkInteracting.enabled = true;
     }
 
-    // 'Clicked#' functions called by the buttons depending on which 'row' they're in
+// 'Clicked#' functions called by the buttons depending on which 'row' they're in
     // Seperated so information can be passed to ShapeClicked function
     public void Clicked1(int dir)
     {
@@ -100,6 +103,7 @@ public class BookmarkPuzzle : MonoBehaviour
     }
 
     // Called from Clicked# functions, taking which row and which direction button is pressed
+    // dir 1 = left, dir 2 = right
     public void Shape1Clicked(int s, int dir)
     {
         // Checks which row is being changed
@@ -109,6 +113,7 @@ public class BookmarkPuzzle : MonoBehaviour
             case 1:
                 if (dir == 1)
                 {
+                    // If the index (of shapes) is not at the far left end, move left
                     if (index1 > 0) { index1--; }
                     else { index1 = 3; }
                 }
@@ -117,6 +122,7 @@ public class BookmarkPuzzle : MonoBehaviour
                     if (index1 < 3) { index1++; }
                     else { index1 = 0; }
                 }
+                // Sets sprite of image to corresponding shape in array
                 Image1.GetComponent<Image>().sprite = shapeArray[index1];
                 break;
             // If row 2
@@ -162,10 +168,11 @@ public class BookmarkPuzzle : MonoBehaviour
                 Image4.GetComponent<Image>().sprite = shapeArray[index4];
                 break;
         }
-
+        // Calls to check if shapes are in the correct order
         testShapes(index1, index2, index3, index4);
     }
 
+    // Called after shape is updated based on button click
     public void testShapes(int int1, int int2, int int3, int int4)
     {
         // Tests the index numbers to see if they match up
@@ -179,6 +186,7 @@ public class BookmarkPuzzle : MonoBehaviour
             Debug.Log("Puzzle correct");
             isSolved = true;
 
+            // Call function in PuzzleManager that handles puzzle completion
             puzzlemanager.BookmarkDone();
         }
     }

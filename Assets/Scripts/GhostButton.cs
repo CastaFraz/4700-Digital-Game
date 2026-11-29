@@ -9,15 +9,22 @@ using UnityEngine.InputSystem;
 
 public class GhostButton : MonoBehaviour
 {
+    // Gameobject for the Puzzle Manager OBJECT in Main Scene
+    // CAN NOT be set in Inspector / Editor
     GameObject pm;
+    // Variable for specific puzzlemanager script
     public PuzzleManager puzzlemanager;
 
-    // ARRAY OF 'VISUAL BUTTONS' - Set in Inspector
+// -- BUTTON VARIABLES ---------------------------------------
+    // ARRAY OF 'VISUAL BUTTONS' Objects - Set in Inspector
     // These buttons will be phyiscal buttons
     public GameObject[] buttons = new GameObject[9];
 
     // ARRAY OF VISUAL BUTTONS'S POSITION - Set in Start()
     private Transform[] buttonPos = new Transform[9];
+
+// -- CONNECTING VARIABLES -----------------------------------
+    // 3 Lines (so 4 buttons can be pressed)
 
     // ARRAY OF LINE OBJECTS - Set in Inspector
     // The lines that are used to connect buttons
@@ -36,7 +43,12 @@ public class GhostButton : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        // Getting access to PuzzleManager script gives access to PuzzleManager functions and values
+
+        // "PuzzleManager" is the tag of the Puzzle Manager object in Main Scene
+        // This has to be done when scene is loaded in
         pm = GameObject.FindWithTag("PuzzleManager");
+        // Gets the script attached to object
         puzzlemanager = pm.GetComponent<PuzzleManager>();
 
         // Saves the position of each button visual into corresponding index of buttonPos
@@ -53,19 +65,19 @@ public class GhostButton : MonoBehaviour
         // Reset the values to 0
         buttonAmt = 0;
         imageAmt = 0;
-
     }
 
-    // Update is called once per frame
     void Update()
     {
         
     }
 
-    // Called when a button (will be physical) is pressed. Index number is linked to the number the button sends in
+    // Called when button is pressed
+    // index -> which button was pressed (in 3x3 grid)
+    // TEMPORARILY this is hooked up to a mini 3x3 grid of buttons BUT will be changed
+    // PHYSICAL TECH: Each button calls this function sending in which index they are
     public void inputIn(int index)
     {
-
         Debug.Log("Button " + index.ToString());
 
         // When the first button is pressed (where no lines will be rendered)
@@ -102,8 +114,11 @@ public class GhostButton : MonoBehaviour
         buttonAmt = buttonAmt + 1;
     }
 
+    // This function called when buttons are pressed in the correct order
+    // ORDER: 8, 3, 4, 9
     public void GBcompleted() 
     {
+        // Call function in PuzzleManager that handles puzzle completion
         puzzlemanager.GhostAwaken();
     }
 }
