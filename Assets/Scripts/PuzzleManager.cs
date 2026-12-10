@@ -1,215 +1,383 @@
-using UnityEngine;
+using System;
 using System.Collections;
-using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
-using UnityEngine.EventSystems;
 
+// Unity coordinates digital puzzle transitions. The Arduinos independently
+// validate the Ghost code and all four RFID reader slots.
 public class PuzzleManager : MonoBehaviour
 {
-    // Script that handles Room changes & Puzzle triggers
-    // This includes puzzle outcomes
-
-    // ORDER OF PUZZLES
-    // 0: Ghost Awaken Button (P)
-    // 1: Bookmark (D)
-    // 2: Picture Rearrange (P)
-    // 3: Clock (D)
-    // 4: Bird Map (P)
-    // 5: Typewriter (D)
-    // 6: Mirror (P)
-    // 7: Light Switch (D)
-    // 8: Shadow (P)
-    // 9: Box Unlocking (D)
-
-// -- PUZZLE TRACKING ------------------------------------------
-    
-    // ARRAY OF PUZZLE COMPLETION STATUS
-    // 0 = Not completed, 1 = completed
+    // 0 Ghost, 1 Bookmark, 2 RFID Pictures, 3 Digital Clock,
+    // 4 Bird (skipped), 5 Typewriter, 6 Mirror (skipped),
+    // 7 Light Switch, 8 Shadow, 9 Box Unlocking.
     public int[] PuzzleStatus = new int[10];
-    // INDEX TO TRACK PUZZLE 
     public int PuzzleIndex;
 
-// -- ROOM CHANGING VARIABLES ----------------------------------
-
-    // GHOST BUTTON SCENE STRING - SET IN EDITOR
-    // Scene called here and not Items because of the lack of exit button + first puzzle in order
+    [Header("Existing scenes and clue objects")]
     public string GBscene;
-
-    // VISUAL OF DIGITAL STORY CLUE - SET IN EDITOR
     public GameObject storyItem;
-
-    // ARRAY OF PICTURES IN PICTURE-REARRANGE PUZZLE - SET IN EDITOR
-    public GameObject[] pictures = new GameObject[4];
-
-    // ARRAY OF SPRITE (ASSETS) - SET IN EDITOR
-    // NoUV is normal pictures when UV is off
-    public Sprite[] picNoUV = new Sprite[4];
-    // UV is pictures under the UV light
-    public Sprite[] picUV = new Sprite[4];
-
-    // BOOLEAN OF IF UV LIGHT IS ON OR OFF
-    public bool isState2;
-    // VISUAL OVERLAY OF THE UV LIGHT - SET IN EDITOR
-    // This is just a sprite object that's on layer 7 (above clickable objects) & Ignore Raycast (so can be clicked through)
-    public GameObject UVvisual;
-
-    // VISUAL OF DIGITAL BIRD CLUE - SET IN EDITOR
-    // Appears after clock completed
     public GameObject birdItem;
 
-    // This gets called when main scene is loaded (WONT get recalled when scene added in)
-    void Start()
+    [Header("Picture-rearrange and UV visuals")]
+    public GameObject[] pictures = new GameObject[4];
+    public Sprite[] picNoUV = new Sprite[4];
+    public Sprite[] picUV = new Sprite[4];
+    public bool isState2;
+    public GameObject UVvisual;
+
+    [Header("Serial communications")]
+    public ArduinoSerialHub hub;
+
+    [Header("Physical clock")]
+    [Tooltip("Only enable if the physical clock hands were actually set to 12:00 before starting Unity.")]
+    public bool initializeClockAtTwelve = true;
+    [Range(1, 12)] public int solvedClockHour = 3;
+    [Range(0, 59)] public int solvedClockMinute = 30;
+
+    private bool uvOn;
+    private bool whiteOn;
+    private bool clockHomeRequested;
+    private bool clockHomed;
+    private bool clockTargetPending;
+    private int clockTargetHour;
+    private int clockTargetMinute;
+
+    private void OnEnable()
     {
-        // Set all puzzles as incomplete (value 0)
-        for (int i = 0; i < 10; i++) {
-            PuzzleStatus[i] = 0;
-        }
+        if (hub != null) hub.LineReceived += OnArduinoLine;
+    }
+
+    private void OnDisable()
+    {
+        if (hub != null) hub.LineReceived -= OnArduinoLine;
+    }
+
+    private void Start()
+    {
+        if (PuzzleStatus == null || PuzzleStatus.Length != 10)
+            PuzzleStatus = new int[10];
+        Array.Clear(PuzzleStatus, 0, PuzzleStatus.Length);
         PuzzleIndex = 0;
+        uvOn = false;
+        whiteOn = false;
+        clockHomeRequested = false;
+        clockHomed = false;
+        clockTargetPending = false;
 
-        // Load in Ghost Button Scene
-        // Done in Start to force player to do it FIRST
-        // Called in PuzzleManager (instead of Items) due to lack of item press to trigger it
-        SceneManager.LoadScene(GBscene, LoadSceneMode.Additive);
+        if (storyItem != null) storyItem.SetActive(false);
+        if (birdItem != null) birdItem.SetActive(false);
+        SetPictureUVState(false);
 
-        // Disable Story clue
-        // Might need to put in an if / else statement if scene is exited
-        storyItem.SetActive(false);
+        if (!string.IsNullOrEmpty(GBscene) && !SceneManager.GetSceneByName(GBscene).isLoaded)
+            SceneManager.LoadScene(GBscene, LoadSceneMode.Additive);
 
-        // Disable UV light boolean & visual
-        isState2 = false;
-        UVvisual.SetActive(false);
+        if (hub == null)
+            Debug.LogError("[PuzzleManager] Assign ArduinoSerialHub in the Inspector.");
+        else
+            StartCoroutine(InitializeBoards());
+    }
 
-        // Set all pictures to default sprite (No UV sprite)
-        for (int i = 0; i < 4; i++) {
-               pictures[i].GetComponent<SpriteRenderer>().sprite = picNoUV[i];
+    private IEnumerator InitializeBoards()
+    {
+        // Opening a Nano USB serial port can reset the board.
+        yield return new WaitForSecondsRealtime(2f);
+        Send(ArduinoSerialHub.Device.RFID, "GET");
+        Send(ArduinoSerialHub.Device.Effects, "GET");
+        SyncBoards();
+        if (initializeClockAtTwelve && !clockHomeRequested)
+            CalibratePhysicalClock(12, 0, 0);
+    }
+
+    private void Send(ArduinoSerialHub.Device device, string command)
+    {
+        if (hub != null) hub.Send(device, command);
+    }
+
+    private void SyncBoards()
+    {
+        Send(ArduinoSerialHub.Device.Effects,
+             "ARM,GHOST," + (PuzzleStatus[0] == 0 ? "1" : "0"));
+        Send(ArduinoSerialHub.Device.RFID,
+             "ARM," + (PuzzleStatus[1] == 1 && PuzzleStatus[2] == 0 ? "1" : "0"));
+        Send(ArduinoSerialHub.Device.Effects, "LED,UV," + (uvOn ? "1" : "0"));
+        Send(ArduinoSerialHub.Device.Effects, "LED,SHADOW," + (whiteOn ? "1" : "0"));
+    }
+
+    private void OnArduinoLine(ArduinoSerialHub.Device device, string line)
+    {
+        if (line.StartsWith("CONNECTION_ERROR,"))
+        {
+            Debug.LogError("[Arduino] " + line);
+            return;
+        }
+
+        if (line.StartsWith("IDENT,"))
+        {
+            if (device == ArduinoSerialHub.Device.RFID)
+                Send(device, "ARM," +
+                     (PuzzleStatus[1] == 1 && PuzzleStatus[2] == 0 ? "1" : "0"));
+            else
+            {
+                Send(device, "ARM,GHOST," + (PuzzleStatus[0] == 0 ? "1" : "0"));
+                Send(device, "LED,UV," + (uvOn ? "1" : "0"));
+                Send(device, "LED,SHADOW," + (whiteOn ? "1" : "0"));
+                if (initializeClockAtTwelve && !clockHomeRequested)
+                    CalibratePhysicalClock(12, 0, 0);
             }
-
-        // Disable Bird clue
-        if (PuzzleStatus[3] == 1) {
-            birdItem.SetActive(true);
-        }
-        else { 
-            birdItem.SetActive(false);
+            return;
         }
 
-        Debug.Log("Main Scene Start");
+        if (device == ArduinoSerialHub.Device.RFID)
+        {
+            if (line == "RFID,COMPLETE" && PuzzleStatus[1] == 1 && PuzzleStatus[2] == 0)
+                PictureArrange();
+            return;
+        }
+
+        if (line == "GHOST,COMPLETE" && PuzzleStatus[0] == 0)
+        {
+            GhostAwaken();
+        }
+        else if (line == "CLOCK,HOMED")
+        {
+            clockHomed = true;
+            if (clockTargetPending) SendClockTarget();
+        }
+        else if (line == "CLOCK,HOME_REQUIRED")
+        {
+            clockHomed = false;
+            Debug.LogWarning("[Clock] Physical clock must be aligned and homed.");
+        }
+        else if (line == "CLOCK,AT_TARGET")
+        {
+            Debug.Log("[Clock] Requested pulse count completed (position not sensed).");
+        }
     }
 
-    // Update is called once per frame
-    void Update()
+    private void MarkCompleted(int zeroBasedIndex)
     {
-        
+        if (zeroBasedIndex < 0 || zeroBasedIndex >= PuzzleStatus.Length) return;
+        PuzzleStatus[zeroBasedIndex] = 1;
+        PuzzleIndex = Mathf.Max(PuzzleIndex, zeroBasedIndex + 1);
     }
 
-    // IGNORE THIS FUNCTION FOR NOW
-    // Function might be removed later
-    public void PuzzleCompleted(int PuzzleNum) 
+    // Existing digital puzzle scripts can continue calling PuzzleCompleted(1..10).
+    public void PuzzleCompleted(int puzzleNum)
     {
-        // if (PuzzleIndex < 10) {
-        //     PuzzleStatus[PuzzleIndex] = 1;
-
-        //     PuzzleIndex = PuzzleIndex + 1;
-        // }
-        
-        // switch(PuzzleNum)
-        // {
-        //     case 1: // Ghost Button Awaken
-        //         GhostAwaken();
-        //         break;
-        //     case 2:
-        //         BookmarkDone();
-        //         break;
-        //     case 3:
-        //         // isState2 = true
-        //             // have isState2 set to false when UV lights turn off
-        //         PictureArrange();
-        //         break;
-        //     case 4:
-        //         ClockDone();
-        //         break;
-        //     case 5:
-        //         BirdMap();
-        //         break;
-        // }
+        switch (puzzleNum)
+        {
+            case 1: GhostAwaken(); break;
+            case 2: BookmarkDone(); break;
+            case 3: PictureArrange(); break;
+            case 4: ClockDone(); break;
+            case 5: BirdMap(); break;
+            case 8: // Digital Light Switch finished: Shadow puzzle begins.
+                MarkCompleted(7);
+                BeginShadowPuzzle();
+                break;
+            case 9: ShadowDone(); break;
+            case 10: BoxUnlockDone(); break;
+            default:
+                if (puzzleNum >= 1 && puzzleNum <= 10)
+                    MarkCompleted(puzzleNum - 1);
+                break;
+        }
     }
 
-// -- THESE FUNCTIONS ARE CALLED WHEN PUZZLE IS FINISHED -------
-    
-    // Called by Physical tech
-    // Temporarly called by button on Ghost Button Scene 
+    // Puzzle 1: validated on Nano B (code 8,3,4,9).
     public void GhostAwaken()
     {
-        PuzzleStatus[0] = 1;
-        
-        // Unload scene to show room 
-        SceneManager.UnloadSceneAsync (GBscene);
+        if (PuzzleStatus[0] == 1) return;
+        MarkCompleted(0);
+        Send(ArduinoSerialHub.Device.Effects, "ARM,GHOST,0");
+        if (!string.IsNullOrEmpty(GBscene) && SceneManager.GetSceneByName(GBscene).isLoaded)
+            SceneManager.UnloadSceneAsync(GBscene);
+        Debug.Log("Ghost Awaken completed by physical button grid.");
     }
 
-    // Called from BookmarkPuzzle.cs
+    // Puzzle 2: after digital Bookmark completes, enable RFID scanning.
     public void BookmarkDone()
     {
-        Debug.Log("Bookmark Done");
-        PuzzleStatus[1] = 1;
-
-        // Digital story clue visible
-        storyItem.SetActive(true);
-
-        // Physical call to show the paper (OUTCOME)
+        if (PuzzleStatus[1] == 1) return;
+        MarkCompleted(1);
+        if (storyItem != null) storyItem.SetActive(true);
+        Send(ArduinoSerialHub.Device.RFID, "ARM,1");
+        Debug.Log("Bookmark complete. All four RFID readers are now active.");
     }
 
-    // Called from Physical tech
-    // Temporarly called from circle button above pictures
+    // Puzzle 3: Nano A confirms that all four RFID readers hold tags.
     public void PictureArrange()
     {
-        PuzzleStatus[2] = 1;
-
-        Debug.Log("Button Hit");
-
-        // isState2 toggled in other function, this is just here for testing / prototype
-        // !isState2 changed to true when physical tech hooked up 
-        isState2 = !isState2;
-
-        // if UV light is on
-        if (isState2) {
-            Debug.Log("State2");
-            
-            // Enable the UV visual
-            UVvisual.SetActive(true);
-            // Set the sprite image to the associated UV sprite
-            for (int i = 0; i < 4; i++) {
-                pictures[i].GetComponent<SpriteRenderer>().sprite = picUV[i];
-            }
-
-        }
-        // If UV light is off (WILL BE COMMENTED OUT WHEN PUZZLE THAT TURNS OFF UV IS SET UP)
-        else {
-            Debug.Log("State1");
-            UVvisual.SetActive(false);
-            for (int i = 0; i < 4; i++) {
-                pictures[i].GetComponent<SpriteRenderer>().sprite = picNoUV[i];
-            }
-        }
+        if (PuzzleStatus[2] == 1) return;
+        MarkCompleted(2);
+        Send(ArduinoSerialHub.Device.RFID, "ARM,0");
+        SetUVLight(true);
+        Debug.Log("RFID picture puzzle complete. UV activated; RFID antennas off.");
     }
 
-    // Called from ClockPuzzleText.cs
-    public void ClockDone() 
+    private void SetPictureUVState(bool enabled)
     {
-        Debug.Log("Clock Done");
-        PuzzleStatus[3] = 1;
-
-        // Bird clue visible
-        birdItem.SetActive(true);
-        // Call for bird audio here as well when set up
-
-        // Physical clock time update + Bird call
+        isState2 = enabled;
+        if (UVvisual != null) UVvisual.SetActive(enabled);
+        Sprite[] source = enabled ? picUV : picNoUV;
+        if (pictures == null || source == null) return;
+        for (int i = 0; i < pictures.Length && i < source.Length; ++i)
+        {
+            if (pictures[i] == null || source[i] == null) continue;
+            SpriteRenderer sr = pictures[i].GetComponent<SpriteRenderer>();
+            if (sr != null) sr.sprite = source[i];
+        }
     }
 
-    // Called from Physical tech
+    public void SetUVLight(bool enabled)
+    {
+        uvOn = enabled;
+        SetPictureUVState(enabled);
+        Send(ArduinoSerialHub.Device.Effects, "LED,UV," + (enabled ? "1" : "0"));
+    }
+
+    public void SetWhiteLight(bool enabled)
+    {
+        whiteOn = enabled;
+        Send(ArduinoSerialHub.Device.Effects, "LED,SHADOW," + (enabled ? "1" : "0"));
+    }
+
+    // Puzzle 4: called by ClockPuzzleTest when digital clock reaches 3:30.
+    public void ClockDone()
+    {
+        if (PuzzleStatus[3] == 1) return;
+        MarkCompleted(3);
+        SetUVLight(false);
+        if (birdItem != null) birdItem.SetActive(true);
+        RequestPhysicalClockTarget(solvedClockHour, solvedClockMinute);
+        Debug.Log("Digital clock complete. UV off; physical clock target requested.");
+    }
+
+    private void RequestPhysicalClockTarget(int hour, int minute)
+    {
+        clockTargetHour = hour;
+        clockTargetMinute = minute;
+        clockTargetPending = true;
+        if (clockHomed) SendClockTarget();
+        else Debug.LogWarning("[Clock] Target queued until CLOCK,HOMED.");
+    }
+
+    private void SendClockTarget()
+    {
+        if (!clockTargetPending || !clockHomed) return;
+        Send(ArduinoSerialHub.Device.Effects,
+             $"CLOCK,TARGET,{clockTargetHour},{clockTargetMinute},0");
+        clockTargetPending = false;
+    }
+
+    // Only call after manually setting the physical hands to that time.
+    public void CalibratePhysicalClock(int hour, int minute, int second = 0)
+    {
+        clockHomed = false;
+        clockHomeRequested = true;
+        Send(ArduinoSerialHub.Device.Effects,
+             $"CLOCK,HOME,{hour},{minute},{second}");
+    }
+
+    public void InitializePhysicalClockAtTwelve()
+    {
+        CalibratePhysicalClock(12, 0, 0);
+    }
+
+    //CLOCK
+    public void SetPhysicalClockTarget(int hour, int minute, int second = 0)
+    {
+        if (PuzzleStatus[3] != 1) return;
+        if (hour < 1 || hour > 12 || minute < 0 || minute > 59) return;
+        RequestPhysicalClockTarget(hour, minute);
+    }
+
+    public void StopPhysicalClock()
+    {
+        Send(ArduinoSerialHub.Device.Effects, "CLOCK,STOP");
+    }
+
+    // Puzzle 5 not connected yet.
     public void BirdMap()
     {
-        Debug.Log("BirdMap Done");
-        PuzzleStatus[4] = 1;
-        //
+        MarkCompleted(4);
     }
+
+    // Shadow puzzle: turn on white LED when this puzzle starts.
+    // Called automatically by PuzzleCompleted(8), or by a scene event.
+    public void BeginShadowPuzzle()
+    {
+        SetWhiteLight(true);
+        Debug.Log("Shadow puzzle started. White LED ON.");
+    }
+
+    public void ShadowDone()
+    {
+        MarkCompleted(8);
+        Debug.Log("Shadow puzzle complete.");
+    }
+
+    // Puzzle 10. Turn off UV as specified and finish the white light effect.
+    public void BoxUnlockDone()
+    {
+        if (PuzzleStatus[9] == 1) return;
+        MarkCompleted(9);
+        SetUVLight(false);
+        SetWhiteLight(false);
+        Debug.Log("Box unlocked. Both LEDs OFF.");
+    }
+
+    private void OnApplicationQuit()
+    {
+        StopPhysicalClock();
+        SetUVLight(false);
+        SetWhiteLight(false);
+        Send(ArduinoSerialHub.Device.RFID, "ARM,0");
+    }
+
+[ContextMenu("Skip Bird Map")]
+public void SkipBirdMap()
+{
+    PuzzleCompleted(5);
+}
+
+[ContextMenu("Skip Typewriter")]
+public void SkipTypewriter()
+{
+    PuzzleCompleted(6);
+}
+
+[ContextMenu("Skip Mirror")]
+public void SkipMirror()
+{
+    PuzzleCompleted(7);
+}
+
+
+
+[ContextMenu("Keypad Debug ON")]
+public void EnableKeypadDebug()
+{
+    Debug.Log("[Unity] Enabling keypad debug");
+
+    if (hub == null)
+    {
+        Debug.LogError("ArduinoSerialHub is not assigned!");
+        return;
+    }
+
+    hub.Send(ArduinoSerialHub.Device.Effects, "GET");
+    hub.Send(ArduinoSerialHub.Device.Effects, "GRID,DEBUG,1");
+}
+
+[ContextMenu("Keypad Debug OFF")]
+public void DisableKeypadDebug()
+{
+    Debug.Log("[Unity] Disabling keypad debug");
+
+    if (hub != null)
+        hub.Send(ArduinoSerialHub.Device.Effects, "GRID,DEBUG,0");
+}
+
+
 }
