@@ -2270,6 +2270,7 @@ GameObject:
   - component: {fileID: 663958756}
   - component: {fileID: 663958755}
   - component: {fileID: 663958754}
+  - component: {fileID: 663958757}
   m_Layer: 0
   m_Name: FinalboxItem
   m_TagString: Untagged
@@ -2439,6 +2440,62 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.04, y: 4.26}
   m_EdgeRadius: 0
+--- !u!114 &663958757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 663958751}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 663958754}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 909162202}
+        m_TargetAssemblyTypeName: Items, Assembly-CSharp
+        m_MethodName: ItemInteraction
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 4
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &679584075
 GameObject:
   m_ObjectHideFlags: 0
@@ -3424,6 +3481,7 @@ MonoBehaviour:
   - ClockScene
   - ButtonScene
   - BookmarkScene
+  - FinalBoxScene
   puzzleScene: 
   PopUps:
   - {fileID: 0}
@@ -6165,8 +6223,8 @@ Transform:
   m_GameObject: {fileID: 2024103462}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 15.6, y: 0.26, z: -1.5}
-  m_LocalScale: {x: 35.6779, y: 11.509, z: 11.509}
+  m_LocalPosition: {x: 1.3656, y: 0.26, z: -1.5}
+  m_LocalScale: {x: 64.145294, y: 11.509, z: 11.509}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}

@@ -15,8 +15,8 @@ public class PuzzleManager : MonoBehaviour
 
     [Header("Existing scenes and clue objects")]
     public string GBscene;
-    public GameObject storyItem;
-    public GameObject birdItem;
+    public GameObject storyItem; // Picture re-arrange story
+    public GameObject birdItem; //The goose
 
     [Header("Picture-rearrange and UV visuals")]
     public GameObject[] pictures = new GameObject[4];
@@ -76,6 +76,8 @@ public class PuzzleManager : MonoBehaviour
         else
             StartCoroutine(InitializeBoards());
     }
+
+    // PHYSICAL TECH FUNCTIONS --------------------------------------------------
 
     private IEnumerator InitializeBoards()
     {
@@ -215,6 +217,7 @@ public class PuzzleManager : MonoBehaviour
         Debug.Log("RFID picture puzzle complete. UV activated; RFID antennas off.");
     }
 
+    // Function needs to be tweaked, UV lights only turn off after bird map
     private void SetPictureUVState(bool enabled)
     {
         isState2 = enabled;
