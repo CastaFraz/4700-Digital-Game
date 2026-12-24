@@ -17,6 +17,9 @@ public class PuzzleManager : MonoBehaviour
     public string GBscene;
     public GameObject storyItem; // Picture re-arrange story
     public GameObject birdItem; //The goose
+    public GameObject catItem; // Ascii art of cat (Typewriter)
+    public GameObject catBook; // Book with cat that has key
+    public Sprite[] catbookSprite = new Sprite[2];
 
     [Header("Picture-rearrange and UV visuals")]
     public GameObject[] pictures = new GameObject[4];
@@ -41,6 +44,7 @@ public class PuzzleManager : MonoBehaviour
     private bool clockTargetPending;
     private int clockTargetHour;
     private int clockTargetMinute;
+    public bool catVisible;
 
     private void OnEnable()
     {
@@ -63,9 +67,12 @@ public class PuzzleManager : MonoBehaviour
         clockHomeRequested = false;
         clockHomed = false;
         clockTargetPending = false;
+        catVisible = false;
 
         if (storyItem != null) storyItem.SetActive(false);
         if (birdItem != null) birdItem.SetActive(false);
+        if (catItem != null) catItem.SetActive(false);
+        catBook.GetComponent<SpriteRenderer>().sprite = catbookSprite[0];
         SetPictureUVState(false);
 
         if (!string.IsNullOrEmpty(GBscene) && !SceneManager.GetSceneByName(GBscene).isLoaded)
@@ -304,6 +311,24 @@ public class PuzzleManager : MonoBehaviour
     public void BirdMap()
     {
         MarkCompleted(4);
+    }
+
+    // Puzzle 6: Typewriter
+    // TypewriterKeyIn -> called when all letters typed and paper prints out, lets cat book be pressable
+    public void TypewriterKeyIn()
+    {
+        if (catItem !=null) catItem.SetActive(true);
+        // Would want to set the puzzle completion status to true here, but unsure if itll be used for when the book is clicked
+            // Sub-boolean may be needed here to set the typewriter solved value to true (so dont need to retype in letters)
+        catVisible = true;
+    }
+    // TypewriterDone -> called when cat book is clicked, typewriter puzzle completed
+    public void TypewriterDone()
+    {
+        MarkCompleted(5);
+        // Update visual of book
+        catBook.GetComponent<SpriteRenderer>().sprite = catbookSprite[1];
+        // Call to physical tech for book
     }
 
     // Shadow puzzle: turn on white LED when this puzzle starts.
