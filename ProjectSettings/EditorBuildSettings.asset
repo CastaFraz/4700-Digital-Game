@@ -24,6 +24,9 @@ EditorBuildSettings:
     path: Assets/Scenes/TypewriterScene.unity
     guid: 5149c8f77f6e8124b88762471b26ecaf
   - enabled: 1
+    path: Assets/Scenes/LightswitchScene.unity
+    guid: 1e004f60d073c594eaeee7fef0f6f899
+  - enabled: 1
     path: Assets/Scenes/FinalBoxScene.unity
     guid: f7419636ff5bcf94b83495ebb9c5b967
   m_configObjects:

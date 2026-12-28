@@ -4,6 +4,8 @@ using System.Collections.Generic;
 
 public class LightSwitch : MonoBehaviour
 {
+
+    // Ask Antony if this can be put into LightswitchPuzzle script
     public PuzzleManager puzzleManager;
 
     public void ActivateSwitch()

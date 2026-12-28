@@ -181,7 +181,8 @@ public class PuzzleManager : MonoBehaviour
             case 4: ClockDone(); break;
             case 5: BirdMap(); break;
             case 8: // Digital Light Switch finished: Shadow puzzle begins.
-                MarkCompleted(7);
+                //MarkCompleted(7);
+                LightswitchDone();
                 BeginShadowPuzzle();
                 break;
             case 9: ShadowDone(); break;
@@ -329,6 +330,12 @@ public class PuzzleManager : MonoBehaviour
         // Update visual of book
         catBook.GetComponent<SpriteRenderer>().sprite = catbookSprite[1];
         // Call to physical tech for book
+    }
+
+    // LightswitchDone -> called when lightswitch box color cells correct
+    public void LightswitchDone()
+    {
+        MarkCompleted(7);
     }
 
     // Shadow puzzle: turn on white LED when this puzzle starts.

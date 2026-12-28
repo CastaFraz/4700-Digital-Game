@@ -2493,7 +2493,7 @@ MonoBehaviour:
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 5
+          m_IntArgument: 6
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -3484,6 +3484,7 @@ MonoBehaviour:
   - ButtonScene
   - BookmarkScene
   - TypeWriterScene
+  - LightswitchScene
   - FinalBoxScene
   puzzleScene: 
   PopUps:
@@ -6808,7 +6809,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 6
   m_MaskInteraction: 0
   m_Sprite: {fileID: -6174503975591488269, guid: 498eec77b46d8ed49b7b2bcf3b48be8b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -6931,6 +6932,18 @@ MonoBehaviour:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 909162202}
+        m_TargetAssemblyTypeName: Items, Assembly-CSharp
+        m_MethodName: ItemInteraction
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 5
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
