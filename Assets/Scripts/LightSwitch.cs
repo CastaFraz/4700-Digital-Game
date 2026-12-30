@@ -10,7 +10,7 @@ public class LightSwitch : MonoBehaviour
 
     public void ActivateSwitch()
     {
-        Debug.Log("Light Switch activated");
-        puzzleManager.PuzzleCompleted(8);
+        //Debug.Log("Light Switch activated");
+        //puzzleManager.PuzzleCompleted(8);
     }
 }

@@ -69,6 +69,7 @@ public class Items : MonoBehaviour
     // itemID is set in the item's GameObject's event handler
     public void ItemInteraction(int itemID)
     {
+
         // Set the canvas active so it appears
         canvasGameObject.SetActive(true);
         
@@ -77,8 +78,14 @@ public class Items : MonoBehaviour
 
         // Set the puzzleScene string to the string associated in Scene array based on given index
         puzzleScene = PopUpScenes[itemID];
-        Debug.Log(message: "Scene: " + puzzleScene);
+    
+        Scene scene = SceneManager.GetSceneByName(puzzleScene);
+        if (scene.isLoaded) {
+            // Because for some reason pressing enter adds the current puzzle scene again?
+            return;
+        }
 
+        Debug.Log(message: "Scene: " + puzzleScene);
         // Checks if the puzzleScene points to an existing Scene (if no existing scene, will cause an error)
         if (!string.IsNullOrEmpty(puzzleScene)) {
             // Loads scene into main based on puzzleScene

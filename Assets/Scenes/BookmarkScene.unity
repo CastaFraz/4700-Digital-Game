@@ -3684,17 +3684,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6f4b4cd37c174245a95cf91a0524f1c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BookmarkPuzzle
+  puzzlemanager: {fileID: 0}
   BookmarkInteracting: {fileID: 2131988325}
   Image1: {fileID: 568169742}
   Image2: {fileID: 331528977}
   Image3: {fileID: 819576219}
   Image4: {fileID: 758155999}
-  testArray: 00000000010000000200000003000000
   shapeArray:
   - {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
   - {fileID: -601369598835017668, guid: 9bf416901a640bb4faa75b3b02784ed1, type: 3}
   - {fileID: 3873336467628290857, guid: 7340aeb1182dff34e92bf617adefded8, type: 3}
   - {fileID: -5528503026620024775, guid: b6fc345f05f48bd4ab80768c08a696c2, type: 3}
+  indxB:
+  - {fileID: 1006234517}
+  - {fileID: 1331957134}
+  - {fileID: 1782500613}
+  - {fileID: 286146695}
+  - {fileID: 847953365}
+  - {fileID: 1352057424}
+  - {fileID: 1574237824}
+  - {fileID: 2094490176}
 --- !u!1 &2094490174
 GameObject:
   m_ObjectHideFlags: 0

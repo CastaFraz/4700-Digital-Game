@@ -34,6 +34,29 @@ public class LightswitchPuzzle : MonoBehaviour
         // Gets the script attached to object
         puzzlemanager = pm.GetComponent<PuzzleManager>();
 
+        if (puzzlemanager.PuzzleStatus[7] == 1) {
+            isSolved = true;
+        }
+        else { isSolved = false; }
+
+        if (isSolved) {
+            SetSolved();
+        }
+        else {
+            SetClear();
+            Debug.Log("Set Clear");
+        }
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+
+    // For if we want to add a reset button
+    public void SetClear() 
+    {
         for (int i = 0; i < Rows; i++)
         {
             for (int j = 0; j < Columns; j++)
@@ -42,13 +65,41 @@ public class LightswitchPuzzle : MonoBehaviour
                 //Debug.Log(i.ToString() + j.ToString());
             }
         }
-        
     }
 
-    // Update is called once per frame
-    void Update()
+    public void SetSolved()
     {
-        
+        //[0,1] -> red (1)
+        //[0,3] -> orange (4)
+        //[2,3] -> green (5)
+
+        // Row 0: red (Grid[0, j])
+        // Row 2: blue Grid[2, j]
+        // Column 3: yellow (Grid[i, 3])
+
+        for (int j = 0; j < Columns; j++)
+        {
+            string square = "0," + j.ToString();
+            GameObject cell = GameObject.Find(square);
+            cell.GetComponent<Image>().color = colours[1];
+        }
+
+        for (int j = 0; j < Columns; j++)
+        {
+            string square = "2," + j.ToString();
+            GameObject cell = GameObject.Find(square);
+            cell.GetComponent<Image>().color = colours[2];
+        }
+
+        for (int i = 0; i < Rows; i++)
+        {
+            string square = i.ToString() + ",3";
+            GameObject cell = GameObject.Find(square);
+            cell.GetComponent<Image>().color = colours[3];
+        }
+
+        GameObject.Find("0,3").GetComponent<Image>().color = colours[4];
+        GameObject.Find("2,3").GetComponent<Image>().color = colours[5];
     }
 
     public void RowColorSwitch(int buttonNum)

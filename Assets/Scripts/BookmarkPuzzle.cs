@@ -40,6 +40,7 @@ public class BookmarkPuzzle : MonoBehaviour
 
     // Boolean value for possibly saving the order later on
     bool isSolved;
+    public Button[] indxB = new Button[8];
 
     // Start is called when scene is loaded in alongside Main Scene
     void Start()
@@ -58,19 +59,46 @@ public class BookmarkPuzzle : MonoBehaviour
         }
         else { isSolved = false; }
 
+        if (isSolved) {
+            setSolved();
+        }
+        else {
+            setClear();
+        }
         // Hide sub-canvas at start
-        BookmarkInteracting.enabled = false;
-
-        // Set all indexes 0 (so shapes start as squares)
-        index1 = 0;
-        index2 = 0;
-        index3 = 0;
-        index4 = 0;
+        //BookmarkInteracting.enabled = false;
+        BookmarkInteracting.enabled = true;
     }
 
     void Update()
     {
         
+    }
+
+    public void setSolved() 
+    {
+        index1 = 2;
+        index2 = 1;
+        index3 = 3;
+        index4 = 0;
+
+        Image1.GetComponent<Image>().sprite = shapeArray[index1];
+        Image2.GetComponent<Image>().sprite = shapeArray[index2];
+        Image3.GetComponent<Image>().sprite = shapeArray[index3];
+        Image4.GetComponent<Image>().sprite = shapeArray[index4];
+
+        for (int i = 0; i < 8; i++) {
+            indxB[i].interactable = false;
+        }
+    }
+
+    public void setClear()
+    {
+        // Set all indexes 0 (so shapes start as squares)
+        index1 = 0;
+        index2 = 0;
+        index3 = 0;
+        index4 = 0;
     }
 
     // Gets called when small bookmark image gets clicked and summons interactable bookmark
@@ -183,6 +211,10 @@ public class BookmarkPuzzle : MonoBehaviour
 
         if (int1 == 2 && int2 == 1 && int3 == 3 && int4 == 0)
         {
+            for (int i = 0; i < 8; i++) {
+                indxB[i].interactable = false;
+            }
+            
             Debug.Log("Puzzle correct");
             isSolved = true;
 

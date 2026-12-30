@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 // Unity coordinates digital puzzle transitions. The Arduinos independently
 // validate the Ghost code and all four RFID reader slots.
@@ -20,6 +21,8 @@ public class PuzzleManager : MonoBehaviour
     public GameObject catItem; // Ascii art of cat (Typewriter)
     public GameObject catBook; // Book with cat that has key
     public Sprite[] catbookSprite = new Sprite[2];
+    public GameObject birdMapOutcome;
+    public GameObject drawerOutcome;
 
     [Header("Picture-rearrange and UV visuals")]
     public GameObject[] pictures = new GameObject[4];
@@ -27,6 +30,21 @@ public class PuzzleManager : MonoBehaviour
     public Sprite[] picUV = new Sprite[4];
     public bool isState2;
     public GameObject UVvisual;
+
+    [Header("SwitchBox Open variables")]
+    public GameObject lightSwitchButton;
+    public bool SwitchOpen;
+    public Sprite LSopen;
+    public Sprite LSclose;
+
+    [Header("General Room Light visuals")]
+    public GameObject DimLightVisual;
+    public GameObject WhiteLightVisual;
+    public GameObject finalBoxButton;
+    Button boxButton;
+    public bool FboxActive;
+    public Sprite FBdark;
+    public Sprite FBlight;
 
     [Header("Serial communications")]
     public ArduinoSerialHub hub;
@@ -68,12 +86,26 @@ public class PuzzleManager : MonoBehaviour
         clockHomed = false;
         clockTargetPending = false;
         catVisible = false;
+        FboxActive = false;
+        SwitchOpen = false;
+
+        if (DimLightVisual != null) DimLightVisual.SetActive(false);
+        if (WhiteLightVisual != null) WhiteLightVisual.SetActive(false);
+        boxButton = finalBoxButton.GetComponent<Button>();
+        boxButton.interactable = FboxActive;
+        finalBoxButton.GetComponent<SpriteRenderer>().sprite = FBdark;
 
         if (storyItem != null) storyItem.SetActive(false);
         if (birdItem != null) birdItem.SetActive(false);
+        if (birdMapOutcome != null) birdMapOutcome.SetActive(false);
         if (catItem != null) catItem.SetActive(false);
         catBook.GetComponent<SpriteRenderer>().sprite = catbookSprite[0];
+        catBook.GetComponent<Button>().interactable = catVisible;
+        if (drawerOutcome != null) drawerOutcome.SetActive(false);
         SetPictureUVState(false);
+
+        lightSwitchButton.GetComponent<Button>().interactable = SwitchOpen;
+        lightSwitchButton.GetComponent<SpriteRenderer>().sprite = LSclose;
 
         if (!string.IsNullOrEmpty(GBscene) && !SceneManager.GetSceneByName(GBscene).isLoaded)
             SceneManager.LoadScene(GBscene, LoadSceneMode.Additive);
@@ -247,8 +279,14 @@ public class PuzzleManager : MonoBehaviour
         Send(ArduinoSerialHub.Device.Effects, "LED,UV," + (enabled ? "1" : "0"));
     }
 
+    public void SetDimLight(bool enabled)
+    {
+        DimLightVisual.SetActive(enabled);
+    }
+
     public void SetWhiteLight(bool enabled)
     {
+        WhiteLightVisual.SetActive(enabled);
         whiteOn = enabled;
         Send(ArduinoSerialHub.Device.Effects, "LED,SHADOW," + (enabled ? "1" : "0"));
     }
@@ -312,6 +350,7 @@ public class PuzzleManager : MonoBehaviour
     public void BirdMap()
     {
         MarkCompleted(4);
+        birdMapOutcome.SetActive(true);
     }
 
     // Puzzle 6: Typewriter
@@ -322,6 +361,8 @@ public class PuzzleManager : MonoBehaviour
         // Would want to set the puzzle completion status to true here, but unsure if itll be used for when the book is clicked
             // Sub-boolean may be needed here to set the typewriter solved value to true (so dont need to retype in letters)
         catVisible = true;
+        // Set cat book interactable
+        catBook.GetComponent<Button>().interactable = catVisible;
     }
     // TypewriterDone -> called when cat book is clicked, typewriter puzzle completed
     public void TypewriterDone()
@@ -329,19 +370,38 @@ public class PuzzleManager : MonoBehaviour
         MarkCompleted(5);
         // Update visual of book
         catBook.GetComponent<SpriteRenderer>().sprite = catbookSprite[1];
+        catBook.GetComponent<Button>().interactable = false;
         // Call to physical tech for book
+    }
+
+    // DrawerOpen -> called when the drawer is unlocked IN PHYSICAL SPACE
+    // Temporarly hooked up to button besides drawer
+    public void DrawerOpen() 
+    {
+        drawerOutcome.SetActive(true);
+    }
+
+    // LightSwitchOpen -> called when the light switch is opened (closed by default to stop puzzle jumping)
+    // Temporarly hooked up to button besides
+    public void LightSwitchOpen()
+    {
+        SwitchOpen = true;
+        lightSwitchButton.GetComponent<Button>().interactable = SwitchOpen;
+        lightSwitchButton.GetComponent<SpriteRenderer>().sprite = LSopen;
     }
 
     // LightswitchDone -> called when lightswitch box color cells correct
     public void LightswitchDone()
     {
         MarkCompleted(7);
+        BeginShadowPuzzle();
     }
 
     // Shadow puzzle: turn on white LED when this puzzle starts.
     // Called automatically by PuzzleCompleted(8), or by a scene event.
     public void BeginShadowPuzzle()
     {
+        SetDimLight(true);
         SetWhiteLight(true);
         Debug.Log("Shadow puzzle started. White LED ON.");
     }
@@ -350,6 +410,9 @@ public class PuzzleManager : MonoBehaviour
     {
         MarkCompleted(8);
         Debug.Log("Shadow puzzle complete.");
+        FboxActive = true;
+        boxButton.interactable = FboxActive;
+        finalBoxButton.GetComponent<SpriteRenderer>().sprite = FBlight;
     }
 
     // Puzzle 10. Turn off UV as specified and finish the white light effect.
@@ -358,6 +421,7 @@ public class PuzzleManager : MonoBehaviour
         if (PuzzleStatus[9] == 1) return;
         MarkCompleted(9);
         SetUVLight(false);
+        SetDimLight(false);
         SetWhiteLight(false);
         Debug.Log("Box unlocked. Both LEDs OFF.");
     }

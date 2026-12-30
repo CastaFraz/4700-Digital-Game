@@ -27,12 +27,31 @@ public class FinalBoxPuzzle : MonoBehaviour
 
     // Index of the digits in the code
     int index;
+    public bool isSolved;
+
+    public Button[] numBut = new Button[11];
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        // "PuzzleManager" is the tag of the Puzzle Manager object in Main Scene
+        // This has to be done when scene is loaded in
+        pm = GameObject.FindWithTag("PuzzleManager");
+        // Gets the script attached to object
+        puzzlemanager = pm.GetComponent<PuzzleManager>();
+
         // Call function to clear the code
-        ClearCode();
+        if (puzzlemanager.PuzzleStatus[9] == 1) {
+            isSolved = true;
+        }
+        else { isSolved = false; }
+
+        if (isSolved) {
+            SetSolved();
+        }
+        else {
+            ClearCode();
+        }
     }
 
     // Update is called once per frame
@@ -50,10 +69,21 @@ public class FinalBoxPuzzle : MonoBehaviour
             code[i] = 0;
         }
 
-        foreach(GameObject text in textNum) {
-            text.GetComponent<TextMeshProUGUI>().text = "_";
+        for (int i = 0; i < 4; i++) {
+            textNum[i].GetComponent<TextMeshProUGUI>().text = "__";
         }
+    }
 
+    public void SetSolved()
+    {
+        // Set code to automatically show
+        for (int i = 0; i < 4; i++) {
+            textNum[i].GetComponent<TextMeshProUGUI>().text = CorrectCode[i].ToString();
+        }
+        // Disable number buttons
+        for (int i = 0; i < 11; i++) {
+            numBut[i].interactable = false;
+        }
     }
 
     // Called when numberpad button is pressed
@@ -80,13 +110,15 @@ public class FinalBoxPuzzle : MonoBehaviour
     public void checkCode()
     {
         if (code.SequenceEqual(CorrectCode)) {
-            Debug.Log("Correct");
-            //FBcompleted();
+            //Debug.Log("Correct");
+            SetSolved();
+            FBcompleted();
         }
     }
 
     public void FBcompleted()
     {
+        isSolved = true;
         puzzlemanager.BoxUnlockDone();
     }
 }

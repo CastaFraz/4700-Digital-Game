@@ -288,7 +288,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -25}
+  m_AnchoredPosition: {x: -25, y: -25}
   m_SizeDelta: {x: 80, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &86013287
@@ -2965,6 +2965,19 @@ MonoBehaviour:
   - {fileID: 417537952}
   - {fileID: 2116997325}
   - {fileID: 154543896}
+  isSolved: 0
+  numBut:
+  - {fileID: 1749743645}
+  - {fileID: 2066717413}
+  - {fileID: 1231266785}
+  - {fileID: 46874423}
+  - {fileID: 1502560038}
+  - {fileID: 832092296}
+  - {fileID: 1503005043}
+  - {fileID: 1549583699}
+  - {fileID: 507927115}
+  - {fileID: 86013287}
+  - {fileID: 305021989}
 --- !u!1 &1638185190
 GameObject:
   m_ObjectHideFlags: 0

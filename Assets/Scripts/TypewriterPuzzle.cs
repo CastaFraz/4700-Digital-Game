@@ -35,10 +35,6 @@ public class TypewriterPuzzle : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        // if (puzzlemanager.catVisible) {
-        //     isSolved = true;
-        // }
-        // else { isSolved = false; }
 
         // "PuzzleManager" is the tag of the Puzzle Manager object in Main Scene
         // This has to be done when scene is loaded in
@@ -46,15 +42,30 @@ public class TypewriterPuzzle : MonoBehaviour
         // Gets the script attached to object
         puzzlemanager = pm.GetComponent<PuzzleManager>();
 
+        if (puzzlemanager.catVisible) {
+            isSolved = true;
+        }
+        else { isSolved = false; }
+
+        if (isSolved) {
+            setSolved();
+        }
+        else {
+            setClear();
+        }
+    }
+
+    public void setSolved() 
+    {
+        paperVisual.SetActive(true);
+    }
+
+    public void setClear()
+    {
         typedString = "";
         correctString = "book";
 
         index = 0;
-
-        // if (isSolved) paperVisual.SetActive(true);
-        // else {
-        //     paperVisual.SetActive(false);
-        // }
         paperVisual.SetActive(false);
     }
 
@@ -140,7 +151,7 @@ public class TypewriterPuzzle : MonoBehaviour
         if (string.Equals(s, correctString, StringComparison.OrdinalIgnoreCase))
         {
             Debug.Log("Correct");
-
+            isSolved = true;
             paperVisual.SetActive(true);
 
             //Call to set up book to be clicked in puzzle manager
@@ -157,7 +168,6 @@ public class TypewriterPuzzle : MonoBehaviour
                 if (target != null) {
                     target.GetComponent<Image>().color = Color.white;
                 }
-
                 typedChar[i] = ' ';
             }
             index = 0;
